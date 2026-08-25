@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const formSchema = z.object({
-  nombreCliente: z.string().min(1, "Ingresa tu nombre"),
+  nombre: z.string().min(1, "Ingresa tu nombre"),
+  apellido: z.string().min(1, "Ingresa tu apellido"),
   telefono: z.string().min(6, "Ingresa un telefono valido"),
   email: z.string().email("Email invalido").optional().or(z.literal("")),
   fecha: z.string().min(1, "Elige una fecha"),
@@ -52,7 +53,9 @@ export default function AgendarForm({ menuId }: { menuId: string }) {
     const cliente = await res.json();
     if (!cliente) return;
 
-    if (!getValues("nombreCliente")) setValue("nombreCliente", cliente.nombreCliente);
+    if (!getValues("nombre") && cliente.nombre) setValue("nombre", cliente.nombre);
+    if (!getValues("apellido") && cliente.apellido)
+      setValue("apellido", cliente.apellido);
     if (!getValues("email") && cliente.email) setValue("email", cliente.email);
     if (!getValues("direccion") && cliente.direccion)
       setValue("direccion", cliente.direccion);
@@ -67,7 +70,8 @@ export default function AgendarForm({ menuId }: { menuId: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         menuId,
-        nombreCliente: values.nombreCliente,
+        nombre: values.nombre,
+        apellido: values.apellido,
         telefono: values.telefono,
         email: values.email,
         horarioEntrega,
@@ -88,12 +92,19 @@ export default function AgendarForm({ menuId }: { menuId: string }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div>
-        <label className={labelClass}>Nombre</label>
-        <input {...register("nombreCliente")} className={inputClass} />
-        {errors.nombreCliente && (
-          <p className={errorClass}>{errors.nombreCliente.message}</p>
-        )}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className={labelClass}>Nombre</label>
+          <input {...register("nombre")} className={inputClass} />
+          {errors.nombre && <p className={errorClass}>{errors.nombre.message}</p>}
+        </div>
+        <div>
+          <label className={labelClass}>Apellido</label>
+          <input {...register("apellido")} className={inputClass} />
+          {errors.apellido && (
+            <p className={errorClass}>{errors.apellido.message}</p>
+          )}
+        </div>
       </div>
 
       <div>

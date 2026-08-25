@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { formatPrecio } from "@/lib/format";
+import { ReactionBar } from "@/components/reaction-bar";
 
 export function MenuCard({
   id,
@@ -61,6 +62,9 @@ export function MenuCard({
             Agendar pedido
           </Link>
         )}
+        <div className="mt-3 border-t border-border pt-3">
+          <ReactionBar menuId={id} />
+        </div>
       </div>
     </li>
   );

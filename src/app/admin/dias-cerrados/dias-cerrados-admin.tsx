@@ -5,29 +5,44 @@ import { formatFecha, dateKey } from "@/lib/format";
 
 type DiaCerrado = { fecha: string; motivo: string | null };
 
-function startOfWeek(date: Date) {
-  const d = new Date(date);
+const DIAS_SEMANA = ["Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"];
+
+function startOfMonth(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function startOfCalendar(date: Date) {
+  const d = startOfMonth(date);
   const day = d.getDay();
   const diff = day === 0 ? -6 : 1 - day;
   d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
   return d;
 }
 
+function isSameMonth(a: Date, b: Date) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+}
+
+function isToday(a: Date) {
+  const hoy = new Date();
+  return dateKey(a) === dateKey(hoy);
+}
+
 export default function DiasCerradosAdmin() {
-  const [semanaInicio, setSemanaInicio] = useState(() => startOfWeek(new Date()));
+  const [mesActual, setMesActual] = useState(() => startOfMonth(new Date()));
   const [diasCerrados, setDiasCerrados] = useState<DiaCerrado[]>([]);
 
   const cargarDiasCerrados = useCallback(async () => {
-    const semanaFin = new Date(semanaInicio);
-    semanaFin.setDate(semanaFin.getDate() + 7);
+    const desde = startOfCalendar(mesActual);
+    const hasta = new Date(desde);
+    hasta.setDate(hasta.getDate() + 42);
     const params = new URLSearchParams({
-      desde: semanaInicio.toISOString(),
-      hasta: semanaFin.toISOString(),
+      desde: desde.toISOString(),
+      hasta: hasta.toISOString(),
     });
     const res = await fetch(`/api/dias-cerrados?${params}`);
     setDiasCerrados(await res.json());
-  }, [semanaInicio]);
+  }, [mesActual]);
 
   useEffect(() => {
     cargarDiasCerrados();
@@ -52,60 +67,96 @@ export default function DiasCerradosAdmin() {
     cargarDiasCerrados();
   };
 
+  const dias = Array.from({ length: 42 }, (_, i) => {
+    const d = startOfCalendar(mesActual);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex items-center justify-between gap-2">
         <button
           onClick={() =>
-            setSemanaInicio((d) => {
-              const nd = new Date(d);
-              nd.setDate(nd.getDate() - 7);
-              return nd;
-            })
+            setMesActual((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))
           }
-          className="rounded-lg border border-border px-2 py-1 hover:bg-surface-muted"
+          className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:border-brand hover:text-brand"
         >
-          {"<"}
+          {"< Anterior"}
         </button>
-        <span className="font-medium">Semana del {formatFecha(semanaInicio)}</span>
+        <span className="font-heading text-lg font-semibold capitalize text-foreground">
+          {mesActual.toLocaleDateString("es-PE", { month: "long", year: "numeric" })}
+        </span>
         <button
           onClick={() =>
-            setSemanaInicio((d) => {
-              const nd = new Date(d);
-              nd.setDate(nd.getDate() + 7);
-              return nd;
-            })
+            setMesActual((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))
           }
-          className="rounded-lg border border-border px-2 py-1 hover:bg-surface-muted"
+          className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:border-brand hover:text-brand"
         >
-          {">"}
+          {"Siguiente >"}
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-7">
-        {Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(semanaInicio);
-          d.setDate(d.getDate() + i);
-          const key = dateKey(d);
-          const cerrado = diasCerrados.find((dc) => dateKey(dc.fecha) === key);
-          return (
-            <button
-              key={key}
-              onClick={() => onToggleCerrado(d)}
-              title={cerrado?.motivo ?? undefined}
-              className={`rounded-lg border p-3 text-center text-sm ${
-                cerrado
-                  ? "border-danger bg-danger-surface text-danger"
-                  : "border-border text-muted hover:bg-surface-muted"
-              }`}
+      <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-3 rounded-full bg-surface-muted ring-1 ring-inset ring-border" />
+          Abierto
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-3 rounded-full bg-danger" />
+          Cerrado
+        </span>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="grid grid-cols-7 border-b border-border bg-surface-muted">
+          {DIAS_SEMANA.map((dia) => (
+            <div
+              key={dia}
+              className="p-2 text-center text-xs font-semibold uppercase tracking-wide text-muted"
             >
-              <p className="font-medium capitalize">
-                {d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric" })}
-              </p>
-              <p>{cerrado ? "Cerrado" : "Abierto"}</p>
-            </button>
-          );
-        })}
+              {dia}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7">
+          {dias.map((d) => {
+            const key = dateKey(d);
+            const cerrado = diasCerrados.find((dc) => dateKey(dc.fecha) === key);
+            const enMes = isSameMonth(d, mesActual);
+            return (
+              <button
+                key={key}
+                onClick={() => onToggleCerrado(d)}
+                title={cerrado?.motivo ?? undefined}
+                className={`aspect-square border-b border-r border-border p-1.5 text-left transition-colors last:border-r-0 sm:p-2 ${
+                  enMes ? "" : "opacity-40"
+                } ${
+                  cerrado
+                    ? "bg-danger-surface hover:bg-danger-surface"
+                    : "hover:bg-surface-muted"
+                }`}
+              >
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-sm sm:h-7 sm:w-7 ${
+                    isToday(d)
+                      ? "bg-brand font-semibold text-brand-foreground"
+                      : cerrado
+                        ? "font-semibold text-danger"
+                        : "text-foreground"
+                  }`}
+                >
+                  {d.getDate()}
+                </span>
+                {cerrado && (
+                  <span className="mt-1 block truncate text-[10px] font-medium text-danger sm:text-xs">
+                    Cerrado
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

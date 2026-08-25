@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { orderSchema } from "@/lib/validation";
 import { sendOrderConfirmationEmails } from "@/lib/email";
 import { buildClienteWhatsappLink, buildAdminWhatsappLink } from "@/lib/whatsapp";
+import { upsertCliente } from "@/lib/cliente";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
@@ -69,10 +70,17 @@ export async function POST(req: NextRequest) {
 
   const horarioEntrega = new Date(parsed.data.horarioEntrega);
 
+  const cliente = await upsertCliente(
+    parsed.data.nombre,
+    parsed.data.apellido,
+    parsed.data.telefono
+  );
+
   const order = await prisma.order.create({
     data: {
       menuId: parsed.data.menuId,
-      nombreCliente: parsed.data.nombreCliente,
+      clienteId: cliente.id,
+      nombreCliente: `${parsed.data.nombre} ${parsed.data.apellido}`.trim(),
       telefono: parsed.data.telefono,
       email: parsed.data.email || undefined,
       horarioEntrega,

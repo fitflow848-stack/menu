@@ -12,7 +12,8 @@ export const menuSchema = z.object({
 
 export const orderSchema = z.object({
   menuId: z.string().min(1),
-  nombreCliente: z.string().min(1),
+  nombre: z.string().min(1),
+  apellido: z.string().min(1),
   telefono: z.string().min(6),
   email: z.string().email().optional().or(z.literal("")),
   horarioEntrega: z.string().min(1),
@@ -23,4 +24,28 @@ export const orderSchema = z.object({
 
 export const orderStatusSchema = z.object({
   estado: z.enum(["PENDIENTE", "CONFIRMADO", "CANCELADO", "COMPLETADO"]),
+});
+
+export const pollSchema = z.object({
+  titulo: z.string().min(1),
+  descripcion: z.string().optional(),
+  fechaCierre: z.string().optional().or(z.literal("")),
+  opciones: z
+    .array(
+      z.object({
+        nombre: z.string().min(1),
+        emoji: z.string().optional(),
+      })
+    )
+    .min(2, "Agrega al menos 2 opciones"),
+});
+
+export const pollVoteSchema = z.object({
+  optionId: z.string().min(1),
+  telefono: z.string().min(6),
+});
+
+export const reactionSchema = z.object({
+  telefono: z.string().min(6),
+  emoji: z.enum(["❤️", "👍", "😋"]),
 });

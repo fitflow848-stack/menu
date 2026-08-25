@@ -24,11 +24,17 @@ export default async function AdminLayout({
                 <Link href="/admin/menus" className="hover:text-brand">
                   Menus
                 </Link>
+                <Link href="/admin/encuestas" className="hover:text-brand">
+                  Encuestas
+                </Link>
                 <Link href="/admin/dias-cerrados" className="hover:text-brand">
                   Dias cerrados
                 </Link>
                 <Link href="/admin/pedidos" className="hover:text-brand">
                   Pedidos
+                </Link>
+                <Link href="/admin/clientes" className="hover:text-brand">
+                  Clientes
                 </Link>
                 <Link href="/admin/cocina" className="hover:text-brand">
                   Cocina

@@ -17,6 +17,9 @@ export function SiteHeader() {
           <Link href="/semana" className="hover:text-brand">
             Semana
           </Link>
+          <Link href="/encuestas" className="hover:text-brand">
+            Encuestas
+          </Link>
         </nav>
       </div>
     </header>

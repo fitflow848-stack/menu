@@ -19,6 +19,18 @@ model Admin {
   createdAt    DateTime @default(now())
 }
 
+model Cliente {
+  id        String         @id @default(cuid())
+  nombre    String
+  apellido  String
+  telefono  String         @unique
+  orders    Order[]
+  pollVotes PollVote[]
+  reactions MenuReaction[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
 model Menu {
   id          String   @id @default(cuid())
   fecha       DateTime @db.Date
@@ -29,6 +41,7 @@ model Menu {
   imagenUrl   String?
   cupoMaximo  Int?
   orders      Order[]
+  reactions   MenuReaction[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -51,6 +64,8 @@ model Order {
   id              String       @id @default(cuid())
   menu            Menu         @relation(fields: [menuId], references: [id])
   menuId          String
+  cliente         Cliente?     @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  clienteId       String?
   nombreCliente   String
   telefono        String
   email           String?
@@ -64,6 +79,7 @@ model Order {
 
   @@index([menuId])
   @@index([estado])
+  @@index([clienteId])
 }
 
 model DiaCerrado {
@@ -71,4 +87,62 @@ model DiaCerrado {
   fecha     DateTime @unique @db.Date
   motivo    String?
   createdAt DateTime @default(now())
+}
+
+enum PollEstado {
+  ABIERTA
+  CERRADA
+}
+
+model Poll {
+  id          String       @id @default(cuid())
+  titulo      String
+  descripcion String?
+  estado      PollEstado   @default(ABIERTA)
+  fechaCierre DateTime?
+  opciones    PollOption[]
+  votos       PollVote[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model PollOption {
+  id       String     @id @default(cuid())
+  poll     Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  pollId   String
+  nombre   String
+  emoji    String?
+  votos    PollVote[]
+
+  @@index([pollId])
+}
+
+model PollVote {
+  id        String     @id @default(cuid())
+  poll      Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  pollId    String
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  optionId  String
+  cliente   Cliente?   @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  clienteId String?
+  telefono  String
+  createdAt DateTime   @default(now())
+
+  @@unique([pollId, telefono])
+  @@index([optionId])
+  @@index([clienteId])
+}
+
+model MenuReaction {
+  id        String   @id @default(cuid())
+  menu      Menu     @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  menuId    String
+  cliente   Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  clienteId String?
+  telefono  String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([menuId, telefono, emoji])
+  @@index([clienteId])
 }

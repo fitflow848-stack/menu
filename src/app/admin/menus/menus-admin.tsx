@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { formatFecha, formatPrecio, toDateInputValue } from "@/lib/format";
 
@@ -44,12 +45,13 @@ function startOfWeek(date: Date) {
 }
 
 export default function MenusAdmin() {
+  const searchParams = useSearchParams();
   const [semanaInicio, setSemanaInicio] = useState(() => startOfWeek(new Date()));
   const [menus, setMenus] = useState<Menu[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({
-    fecha: toDateInputValue(new Date()),
-    nombre: "",
+    fecha: searchParams.get("fecha") || toDateInputValue(new Date()),
+    nombre: searchParams.get("nombre") || "",
     descripcion: "",
     precio: "",
     cupoMaximo: "",
