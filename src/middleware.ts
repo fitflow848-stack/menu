@@ -6,10 +6,10 @@ const { auth } = NextAuth(authConfig);
 
 export default auth((req) => {
   const isLoggedIn = !!req.auth;
-  const isLoginPage = req.nextUrl.pathname === "/admin/login";
+  const isLoginPage = req.nextUrl.pathname === "/login";
 
   if (!isLoggedIn && !isLoginPage) {
-    const loginUrl = new URL("/admin/login", req.nextUrl.origin);
+    const loginUrl = new URL("/login", req.nextUrl.origin);
     return NextResponse.redirect(loginUrl);
   }
 
@@ -20,5 +20,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/login"],
 };
